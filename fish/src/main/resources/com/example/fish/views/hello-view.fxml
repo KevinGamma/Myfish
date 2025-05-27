@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.image.*?>
+<?import java.lang.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="CENTER" prefHeight="600.0" prefWidth="800.0" spacing="20.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.fish.controller.HelloController">
+  <padding>
+    <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+  </padding>
+   <children>
+      <AnchorPane fx:id="mainPane" prefHeight="600.0" prefWidth="800.0">
+         <children>
+            <ImageView fx:id="backgroundImageView" fitHeight="600.0" fitWidth="800.0" layoutX="7.0" layoutY="8.0" pickOnBounds="true" preserveRatio="true" />
+            <Button fx:id="toGameButton" layoutX="344.0" layoutY="284.0" mnemonicParsing="false" onAction="#onToGameButtonClick" text="To_Game" />
+         </children>
+      </AnchorPane>
+   </children>
+</VBox>

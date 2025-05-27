@@ -1,0 +1,11 @@
+.style-button{
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.image-button:hover{
+    -fx-opacity:0.8;
+    -fx-scale-x:1.05;
+    -fx-scale-y:1.05;
+}
