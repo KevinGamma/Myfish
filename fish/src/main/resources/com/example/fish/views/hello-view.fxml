@@ -5,17 +5,34 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox alignment="CENTER" prefHeight="600.0" prefWidth="800.0" spacing="20.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.fish.controller.HelloController">
+<VBox alignment="CENTER" prefHeight="600.0" prefWidth="800.0" spacing="20.0" 
+      xmlns="http://javafx.com/javafx/17.0.12" 
+      xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="com.example.fish.controller.HelloController"
+      stylesheets="@../styles/modern-ui.css">
   <padding>
     <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
   </padding>
    <children>
-      <AnchorPane fx:id="mainPane" prefHeight="600.0" prefWidth="800.0">
+      <AnchorPane fx:id="mainPane" prefHeight="600.0" prefWidth="800.0" styleClass="main-menu-root">
          <children>
-            <ImageView fx:id="backgroundImageView" fitHeight="600.0" fitWidth="800.0" layoutX="7.0" layoutY="8.0" pickOnBounds="true" preserveRatio="true" />
-            <Button fx:id="toGameButton" layoutX="344.0" layoutY="292.0" mnemonicParsing="false" onAction="#onToGameButtonClick" prefHeight="23.0" prefWidth="124.0" text="Goto_Game" />
-             <Button fx:id="introductionButton" layoutX="344.0" layoutY="324.0" mnemonicParsing="false" onAction="#onIntroductionButtonClick" text="Introduction" />
-            <Button fx:id="musicButton" layoutX="714.0" layoutY="559.0" maxHeight="20.0" maxWidth="20.0" minHeight="20.0" minWidth="20.0" mnemonicParsing="false" onAction="#onMusicButtonClick" prefHeight="20.0" prefWidth="20.0" styleClass="music-button" />
+            <ImageView fx:id="backgroundImageView" fitHeight="600.0" fitWidth="800.0" 
+                       layoutX="7.0" layoutY="8.0" pickOnBounds="true" preserveRatio="true" />
+            
+            <Button fx:id="toGameButton" layoutX="300.0" layoutY="280.0" 
+                    mnemonicParsing="false" onAction="#onToGameButtonClick" 
+                    prefHeight="50.0" prefWidth="200.0" text="开始游戏" 
+                    styleClass="modern-button success-button" />
+                    
+            <Button fx:id="introductionButton" layoutX="300.0" layoutY="340.0" 
+                    mnemonicParsing="false" onAction="#onIntroductionButtonClick" 
+                    prefHeight="50.0" prefWidth="200.0" text="鱼类图鉴" 
+                    styleClass="modern-button" />
+                    
+            <Button fx:id="musicButton" layoutX="740.0" layoutY="540.0" 
+                    maxHeight="60.0" maxWidth="60.0" minHeight="60.0" minWidth="60.0" 
+                    mnemonicParsing="false" onAction="#onMusicButtonClick" 
+                    prefHeight="60.0" prefWidth="60.0" styleClass="circular-button" />
          </children>
       </AnchorPane>
    </children>

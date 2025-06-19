@@ -1,18 +1,22 @@
 package com.example.fish.controller;
 
 import com.example.fish.HelloApplication;
+import com.example.fish.util.UIAnimationManager;
 import javafx.animation.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.effect.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
@@ -53,11 +57,14 @@ public class HelloController {
     private Label gameTitle;
     private Label gameSubtitle;
     private RotateTransition musicRotateAnimation;
+    private VBox buttonContainer;
+    private UIAnimationManager animationManager;
 
     private static boolean isInitialized = false;
 
     @FXML
     protected void onToGameButtonClick(ActionEvent event) throws IOException {
+        animationManager.buttonClick(toGameButton);
         createPageTransition(() -> {
             try {
                 Stage stage = (Stage) toGameButton.getScene().getWindow();
@@ -75,6 +82,7 @@ public class HelloController {
 
     @FXML
     protected void onIntroductionButtonClick(ActionEvent event) throws IOException {
+        animationManager.buttonClick(introductionButton);
         createPageTransition(() -> {
             try {
                 Stage stage = (Stage) introductionButton.getScene().getWindow();
@@ -92,6 +100,7 @@ public class HelloController {
 
     @FXML
     protected void onMusicButtonClick(ActionEvent event) {
+        animationManager.buttonClick(musicButton);
         if (mediaPlayer != null) {
             if (isMusicPlaying) {
                 mediaPlayer.pause();
@@ -104,7 +113,6 @@ public class HelloController {
             }
             isMusicPlaying = !isMusicPlaying;
         }
-        createMusicButtonClickAnimation();
     }
 
     private void updateMusicButton(boolean isPlaying) {
@@ -139,24 +147,35 @@ public class HelloController {
 
     @FXML
     public void initialize() {
+        animationManager = UIAnimationManager.getInstance();
+        
         if (mainPane != null) {
             backgroundController.getInstance().loadMainBackground(getClass().getResource("/com/example/fish/images/game-background-1.jpg").toExternalForm());
             backgroundController.getInstance().applyMainBackground(mainPane);
-        } else {
-            System.out.println("MainPane is null");
+            
+            // 添加现代化样式
+            mainPane.getStyleClass().add("main-menu-root");
+            
+            // 添加半透明遮罩
+            Rectangle overlay = new Rectangle();
+            overlay.widthProperty().bind(mainPane.widthProperty());
+            overlay.heightProperty().bind(mainPane.heightProperty());
+            overlay.setFill(Color.rgb(0, 0, 0, 0.4));
+            overlay.getStyleClass().add("main-menu-overlay");
+            mainPane.getChildren().add(0, overlay);
         }
 
         try {
             stopMusic();
             initializeUIElements();
-            createGameTitle();
-            enhanceButtons();
+            createModernGameTitle();
+            createModernButtonLayout();
             if (!isInitialized) {
-                createOceanEffects();
+                createEnhancedOceanEffects();
                 isInitialized = true;
             }
             initBackgroundMusic();
-            startEntranceAnimations();
+            startEnhancedEntranceAnimations();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -166,24 +185,23 @@ public class HelloController {
 
     private void initializeUIElements() {
         try {
+            // 加载图标
             Image beginGameImage = new Image(getClass().getResourceAsStream("/com/example/fish/images/begin-game.png"));
-            ImageView beginGameView = new ImageView(beginGameImage);
-            beginGameView.setFitWidth(30);
-            beginGameView.setFitHeight(30);
-            toGameButton.setGraphic(beginGameView);
             Image introductionImage = new Image(getClass().getResourceAsStream("/com/example/fish/images/begin-game.png"));
-            ImageView introductionView = new ImageView(introductionImage);
-            introductionView.setFitWidth(30);
-            introductionView.setFitHeight(30);
-            introductionButton.setGraphic(introductionView);
             musicOnImage = new Image(getClass().getResourceAsStream("/com/example/fish/images/music-on.png"));
             musicOffImage = new Image(getClass().getResourceAsStream("/com/example/fish/images/music-off.png"));
+
+            // 设置音乐按钮
             ImageView musicIcon = new ImageView(musicOnImage);
             musicIcon.setFitWidth(24);
             musicIcon.setFitHeight(24);
-            musicButton.setPrefSize(50, 50);
-            musicButton.setMaxSize(50, 50);
             musicButton.setGraphic(musicIcon);
+            musicButton.getStyleClass().add("circular-button");
+            
+            // 添加工具提示
+            Tooltip musicTooltip = new Tooltip("点击切换背景音乐");
+            musicTooltip.getStyleClass().add("tooltip");
+            Tooltip.install(musicButton, musicTooltip);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -191,282 +209,265 @@ public class HelloController {
         }
     }
 
-    private void createGameTitle() {
+    private void createModernGameTitle() {
+        // 移除旧的标题
         mainPane.getChildren().removeIf(node -> node instanceof Label &&
                 (node.equals(gameTitle) || node.equals(gameSubtitle)));
+
+        // 创建标题容器
+        VBox titleContainer = new VBox(10);
+        titleContainer.setAlignment(Pos.CENTER);
+        titleContainer.setLayoutX(200);
+        titleContainer.setLayoutY(100);
+        titleContainer.setPrefWidth(400);
+
+        // 主标题
         gameTitle = new Label("深海捕鱼大师");
-        gameTitle.setLayoutX(200);
-        gameTitle.setLayoutY(120);
-        gameTitle.setPrefWidth(400);
-        gameTitle.setAlignment(javafx.geometry.Pos.CENTER);
+        gameTitle.getStyleClass().add("game-title");
         try {
-            gameTitle.setFont(Font.font("Microsoft YaHei", FontWeight.BOLD, 48));
+            gameTitle.setFont(Font.font("Microsoft YaHei", FontWeight.BOLD, 52));
         } catch (Exception e) {
-            gameTitle.setFont(Font.font("Arial", FontWeight.BOLD, 48));
+            gameTitle.setFont(Font.font("Arial", FontWeight.BOLD, 52));
         }
-        gameTitle.setTextFill(Color.WHITE);
-        DropShadow dropShadow = new DropShadow();
-        dropShadow.setRadius(15);
-        dropShadow.setSpread(0.3);
-        dropShadow.setOffsetY(5);
-        dropShadow.setOffsetX(2);
-        dropShadow.setColor(Color.rgb(0, 0, 0, 0.8));
-        InnerShadow innerShadow = new InnerShadow();
-        innerShadow.setRadius(8);
-        innerShadow.setChoke(0.4);
-        innerShadow.setColor(Color.rgb(255, 215, 0, 0.6));
-        Glow glow = new Glow();
-        glow.setLevel(0.3);
-        dropShadow.setInput(innerShadow);
-        glow.setInput(dropShadow);
-        gameTitle.setEffect(glow);
-        mainPane.getChildren().add(gameTitle);
+
+        // 副标题
         gameSubtitle = new Label("Ocean Fishing Master");
-        gameSubtitle.setLayoutX(250);
-        gameSubtitle.setLayoutY(180);
-        gameSubtitle.setPrefWidth(300);
-        gameSubtitle.setAlignment(javafx.geometry.Pos.CENTER);
-        gameSubtitle.setFont(Font.font("Arial", FontWeight.NORMAL, 18));
-        gameSubtitle.setTextFill(Color.rgb(200, 230, 255));
+        gameSubtitle.getStyleClass().add("game-subtitle");
+        gameSubtitle.setFont(Font.font("Arial", FontWeight.NORMAL, 20));
 
-        DropShadow subtitleShadow = new DropShadow();
-        subtitleShadow.setRadius(5);
-        subtitleShadow.setOffsetY(2);
-        subtitleShadow.setColor(Color.rgb(0, 0, 0, 0.6));
-        gameSubtitle.setEffect(subtitleShadow);
-        mainPane.getChildren().add(gameSubtitle);
-    }
-    private void enhanceButtons() {
-        enhanceButton(toGameButton, "开始游戏", 300, 280, Color.rgb(46, 204, 113));
-        enhanceButton(introductionButton, "鱼类图鉴", 300, 340, Color.rgb(52, 152, 219));
-        enhanceMusicButton();
+        titleContainer.getChildren().addAll(gameTitle, gameSubtitle);
+        mainPane.getChildren().add(titleContainer);
     }
 
-    private void enhanceButton(Button button, String text, double x, double y, Color baseColor) {
-        button.setLayoutX(x);
-        button.setLayoutY(y);
-        button.setPrefWidth(200);
-        button.setPrefHeight(45);
-        button.setText(text);
-        button.setFont(Font.font("Microsoft YaHei", FontWeight.BOLD, 16));
-        button.setTextFill(Color.WHITE);
-        Color hoverColor = baseColor.darker();
-        String baseStyle = String.format(
-                "-fx-background-color: linear-gradient(to bottom, %s, %s); " +
-                        "-fx-background-radius: 22; " +
-                        "-fx-border-radius: 22; " +
-                        "-fx-border-color: rgba(255,255,255,0.3); " +
-                        "-fx-border-width: 2; " +
-                        "-fx-cursor: hand;",
-                toRgbString(baseColor.brighter()),
-                toRgbString(baseColor)
-        );
-        String hoverStyle = String.format(
-                "-fx-background-color: linear-gradient(to bottom, %s, %s); " +
-                        "-fx-background-radius: 22; " +
-                        "-fx-border-radius: 22; " +
-                        "-fx-border-color: rgba(255,255,255,0.5); " +
-                        "-fx-border-width: 2; " +
-                        "-fx-cursor: hand;",
-                toRgbString(hoverColor.brighter()),
-                toRgbString(hoverColor)
-        );
-        button.setStyle(baseStyle);
-        DropShadow buttonShadow = new DropShadow();
-        buttonShadow.setRadius(10);
-        buttonShadow.setOffsetY(5);
-        buttonShadow.setColor(Color.rgb(0, 0, 0, 0.3));
-        button.setEffect(buttonShadow);
-        button.setOnMouseEntered(e -> {
-            button.setStyle(hoverStyle);
-            ScaleTransition scaleIn = new ScaleTransition(Duration.millis(150), button);
-            scaleIn.setToX(1.05);
-            scaleIn.setToY(1.05);
-            scaleIn.play();
-        });
+    private void createModernButtonLayout() {
+        // 移除旧按钮
+        mainPane.getChildren().removeIf(node -> 
+            node.equals(toGameButton) || node.equals(introductionButton));
 
-        button.setOnMouseExited(e -> {
-            button.setStyle(baseStyle);
-            ScaleTransition scaleOut = new ScaleTransition(Duration.millis(150), button);
-            scaleOut.setToX(1.0);
-            scaleOut.setToY(1.0);
-            scaleOut.play();
-        });
-        button.setOnMousePressed(e -> {
-            ScaleTransition scaleDown = new ScaleTransition(Duration.millis(100), button);
-            scaleDown.setToX(0.95);
-            scaleDown.setToY(0.95);
-            scaleDown.play();
-        });
-        button.setOnMouseReleased(e -> {
-            ScaleTransition scaleUp = new ScaleTransition(Duration.millis(100), button);
-            scaleUp.setToX(1.0);
-            scaleUp.setToY(1.0);
-            scaleUp.play();
-        });
-    }
+        // 创建按钮容器
+        buttonContainer = new VBox(20);
+        buttonContainer.setAlignment(Pos.CENTER);
+        buttonContainer.setLayoutX(300);
+        buttonContainer.setLayoutY(280);
+        buttonContainer.setPrefWidth(200);
 
-    private void enhanceMusicButton() {
+        // 重新创建按钮
+        createModernButton(toGameButton, "开始游戏", "modern-button success-button", 
+            "开始你的深海捕鱼冒险", this::onToGameButtonClick);
+        
+        createModernButton(introductionButton, "鱼类图鉴", "modern-button", 
+            "查看各种鱼类的详细信息", this::onIntroductionButtonClick);
+
+        buttonContainer.getChildren().addAll(toGameButton, introductionButton);
+        mainPane.getChildren().add(buttonContainer);
+
+        // 重新定位音乐按钮
         musicButton.setLayoutX(740);
         musicButton.setLayoutY(540);
-        musicButton.setPrefSize(50, 50);
-        musicButton.setMaxSize(50, 50);
-        musicButton.setStyle(
-                "-fx-background-color: rgba(255,255,255,0.2); " +
-                        "-fx-background-radius: 25; " +
-                        "-fx-border-radius: 25; " +
-                        "-fx-border-color: rgba(255,255,255,0.4); " +
-                        "-fx-border-width: 2; " +
-                        "-fx-cursor: hand;"
-        );
-        if (isMusicPlaying) {
-            startMusicRotation();
-        }
+        musicButton.setPrefSize(60, 60);
     }
 
-    private String toRgbString(Color color) {
-        return String.format("rgb(%d,%d,%d)",
-                (int)(color.getRed() * 255),
-                (int)(color.getGreen() * 255),
-                (int)(color.getBlue() * 255));
+    private void createModernButton(Button button, String text, String styleClass, 
+                                  String tooltipText, javafx.event.EventHandler<ActionEvent> action) {
+        button.setText(text);
+        button.getStyleClass().clear();
+        button.getStyleClass().add(styleClass);
+        button.setPrefWidth(200);
+        button.setPrefHeight(50);
+        button.setOnAction(action);
+
+        // 添加工具提示
+        Tooltip tooltip = new Tooltip(tooltipText);
+        tooltip.getStyleClass().add("tooltip");
+        Tooltip.install(button, tooltip);
+
+        // 添加悬浮效果
+        button.setOnMouseEntered(e -> animationManager.hoverEffect(button, true));
+        button.setOnMouseExited(e -> animationManager.hoverEffect(button, false));
     }
 
-    private void createOceanEffects() {
-        for (int i = 0; i < 3; i++) {
-            createBubble(i * 2000);
+    private void createEnhancedOceanEffects() {
+        // 创建更多气泡效果
+        for (int i = 0; i < 8; i++) {
+            createEnhancedBubble(i * 1500);
         }
+        
+        // 创建浮动装饰
         createFloatingDecorations();
-        createLightRays();
+        
+        // 创建光线效果
+        createEnhancedLightRays();
+        
+        // 创建粒子效果
+        createParticleEffect();
     }
 
-    private void createBubble(int delay) {
+    private void createEnhancedBubble(int delay) {
         Circle bubble = new Circle();
-        double size = 8 + Math.random() * 15;
+        double size = 6 + Math.random() * 12;
         bubble.setRadius(size);
-        bubble.setFill(Color.rgb(255, 255, 255, 0.3));
-        bubble.setStroke(Color.rgb(255, 255, 255, 0.5));
+        
+        // 渐变填充
+        RadialGradient gradient = new RadialGradient(
+            0, 0, 0.3, 0.3, 0.8, true, null,
+            new javafx.scene.paint.Stop(0, Color.rgb(255, 255, 255, 0.8)),
+            new javafx.scene.paint.Stop(1, Color.rgb(173, 216, 230, 0.3))
+        );
+        bubble.setFill(gradient);
+        bubble.setStroke(Color.rgb(255, 255, 255, 0.6));
         bubble.setStrokeWidth(1);
+
         double startX = Math.random() * 800;
         bubble.setLayoutX(startX);
         bubble.setLayoutY(650);
         mainPane.getChildren().add(bubble);
+
+        // 上升动画
         Timeline bubbleRise = new Timeline(
-                new KeyFrame(Duration.ZERO,
-                        new KeyValue(bubble.layoutYProperty(), 650),
-                        new KeyValue(bubble.opacityProperty(), 0)
-                ),
-                new KeyFrame(Duration.seconds(1),
-                        new KeyValue(bubble.opacityProperty(), 0.6)
-                ),
-                new KeyFrame(Duration.seconds(10),
-                        new KeyValue(bubble.layoutYProperty(), -50),
-                        new KeyValue(bubble.opacityProperty(), 0)
-                )
+            new KeyFrame(Duration.ZERO,
+                new KeyValue(bubble.layoutYProperty(), 650),
+                new KeyValue(bubble.opacityProperty(), 0)
+            ),
+            new KeyFrame(Duration.seconds(1),
+                new KeyValue(bubble.opacityProperty(), 0.8)
+            ),
+            new KeyFrame(Duration.seconds(12),
+                new KeyValue(bubble.layoutYProperty(), -50),
+                new KeyValue(bubble.opacityProperty(), 0)
+            )
         );
 
         bubbleRise.setDelay(Duration.millis(delay));
-        bubbleRise.setCycleCount(1);
         bubbleRise.setOnFinished(e -> mainPane.getChildren().remove(bubble));
         bubbleRise.play();
         animations.add(bubbleRise);
+
+        // 摆动动画
         Timeline bubbleSwing = new Timeline(
-                new KeyFrame(Duration.ZERO, new KeyValue(bubble.layoutXProperty(), startX)),
-                new KeyFrame(Duration.seconds(3), new KeyValue(bubble.layoutXProperty(), startX + 20)),
-                new KeyFrame(Duration.seconds(6), new KeyValue(bubble.layoutXProperty(), startX - 15)),
-                new KeyFrame(Duration.seconds(10), new KeyValue(bubble.layoutXProperty(), startX))
+            new KeyFrame(Duration.ZERO, new KeyValue(bubble.layoutXProperty(), startX)),
+            new KeyFrame(Duration.seconds(4), new KeyValue(bubble.layoutXProperty(), startX + 25)),
+            new KeyFrame(Duration.seconds(8), new KeyValue(bubble.layoutXProperty(), startX - 20)),
+            new KeyFrame(Duration.seconds(12), new KeyValue(bubble.layoutXProperty(), startX))
         );
         bubbleSwing.setDelay(Duration.millis(delay));
-        bubbleSwing.setCycleCount(1);
         bubbleSwing.play();
         animations.add(bubbleSwing);
     }
 
     private void createFloatingDecorations() {
-        Label fish = new Label("🐠");
-        fish.setFont(Font.font(20));
-        fish.setTextFill(Color.rgb(100, 200, 255, 0.7));
-        fish.setLayoutX(-30);
-        fish.setLayoutY(180);
+        // 创建多条鱼游过
+        String[] fishEmojis = {"🐠", "🐟", "🦈", "🐡"};
+        for (int i = 0; i < fishEmojis.length; i++) {
+            Label fish = new Label(fishEmojis[i]);
+            fish.setFont(Font.font(18 + Math.random() * 10));
+            fish.setTextFill(Color.rgb(100, 200, 255, 0.7 + Math.random() * 0.3));
+            fish.setLayoutX(-40);
+            fish.setLayoutY(150 + i * 80 + Math.random() * 50);
 
-        mainPane.getChildren().add(fish);
-        Timeline fishSwim = new Timeline(
-                new KeyFrame(Duration.ZERO, new KeyValue(fish.layoutXProperty(), -30)),
-                new KeyFrame(Duration.seconds(15), new KeyValue(fish.layoutXProperty(), 830))
-        );
-        fishSwim.setCycleCount(1);
-        fishSwim.setOnFinished(e -> mainPane.getChildren().remove(fish));
-        fishSwim.play();
-        animations.add(fishSwim);
+            mainPane.getChildren().add(fish);
+
+            Timeline fishSwim = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(fish.layoutXProperty(), -40)),
+                new KeyFrame(Duration.seconds(15 + i * 2), new KeyValue(fish.layoutXProperty(), 850))
+            );
+            fishSwim.setDelay(Duration.seconds(i * 3));
+            fishSwim.setOnFinished(e -> mainPane.getChildren().remove(fish));
+            fishSwim.play();
+            animations.add(fishSwim);
+        }
     }
 
-    private void createLightRays() {
-        for (int i = 0; i < 2; i++) {
-            Rectangle lightRay = new Rectangle(2, 600);
-            lightRay.setFill(Color.rgb(255, 255, 255, 0.1));
-            lightRay.setLayoutX(200 + i * 300);
+    private void createEnhancedLightRays() {
+        for (int i = 0; i < 4; i++) {
+            Rectangle lightRay = new Rectangle(3, 600);
+            LinearGradient gradient = new LinearGradient(
+                0, 0, 1, 0, true, null,
+                new javafx.scene.paint.Stop(0, Color.rgb(255, 255, 255, 0)),
+                new javafx.scene.paint.Stop(0.5, Color.rgb(255, 255, 255, 0.15)),
+                new javafx.scene.paint.Stop(1, Color.rgb(255, 255, 255, 0))
+            );
+            lightRay.setFill(gradient);
+            lightRay.setLayoutX(150 + i * 150);
             lightRay.setLayoutY(0);
-            lightRay.setRotate(15 + i * 5);
+            lightRay.setRotate(10 + i * 3);
 
             mainPane.getChildren().add(lightRay);
+
+            // 光线摆动动画
+            RotateTransition rayRotate = new RotateTransition(Duration.seconds(8 + i), lightRay);
+            rayRotate.setByAngle(20);
+            rayRotate.setCycleCount(Timeline.INDEFINITE);
+            rayRotate.setAutoReverse(true);
+            rayRotate.play();
+            animations.add(rayRotate);
         }
     }
 
-    private void startEntranceAnimations() {
-        mainPane.setOpacity(0);
-        FadeTransition fadeIn = new FadeTransition(Duration.seconds(1.5), mainPane);
-        fadeIn.setToValue(1.0);
-        fadeIn.play();
-        animations.add(fadeIn);
-        if (gameTitle != null) {
-            gameTitle.setTranslateY(-50);
-            gameTitle.setOpacity(0);
+    private void createParticleEffect() {
+        // 创建漂浮的小粒子
+        for (int i = 0; i < 15; i++) {
+            Circle particle = new Circle(1 + Math.random() * 2);
+            particle.setFill(Color.rgb(255, 255, 255, 0.4 + Math.random() * 0.4));
+            particle.setLayoutX(Math.random() * 800);
+            particle.setLayoutY(Math.random() * 600);
 
-            Timeline titleAnimation = new Timeline(
-                    new KeyFrame(Duration.seconds(0.5),
-                            new KeyValue(gameTitle.translateYProperty(), 0),
-                            new KeyValue(gameTitle.opacityProperty(), 1)
-                    )
-            );
-            titleAnimation.play();
-            animations.add(titleAnimation);
-        }
-        animateButtonEntrance(toGameButton, 0.8);
-        animateButtonEntrance(introductionButton, 1.0);
-        animateButtonEntrance(musicButton, 1.2);
-    }
+            mainPane.getChildren().add(particle);
 
-    private void animateButtonEntrance(Button button, double delay) {
-        button.setTranslateY(50);
-        button.setOpacity(0);
-
-        Timeline buttonAnimation = new Timeline(
-                new KeyFrame(Duration.seconds(delay),
-                        new KeyValue(button.translateYProperty(), 0),
-                        new KeyValue(button.opacityProperty(), 1)
+            // 粒子漂浮动画
+            Timeline particleFloat = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                    new KeyValue(particle.layoutXProperty(), particle.getLayoutX()),
+                    new KeyValue(particle.layoutYProperty(), particle.getLayoutY()),
+                    new KeyValue(particle.opacityProperty(), 0)
+                ),
+                new KeyFrame(Duration.seconds(2),
+                    new KeyValue(particle.opacityProperty(), 1)
+                ),
+                new KeyFrame(Duration.seconds(10),
+                    new KeyValue(particle.layoutXProperty(), particle.getLayoutX() + (Math.random() - 0.5) * 100),
+                    new KeyValue(particle.layoutYProperty(), particle.getLayoutY() - 50),
+                    new KeyValue(particle.opacityProperty(), 0)
                 )
-        );
-        buttonAnimation.play();
-        animations.add(buttonAnimation);
+            );
+            particleFloat.setDelay(Duration.millis(Math.random() * 5000));
+            particleFloat.setCycleCount(Timeline.INDEFINITE);
+            particleFloat.play();
+            animations.add(particleFloat);
+        }
+    }
+
+    private void startEnhancedEntranceAnimations() {
+        // 主面板淡入
+        mainPane.setOpacity(0);
+        animationManager.fadeIn(mainPane, Duration.seconds(1.5), null);
+
+        // 标题动画
+        if (gameTitle != null) {
+            animationManager.slideIn(gameTitle, Duration.seconds(1), -50, null);
+        }
+        if (gameSubtitle != null) {
+            animationManager.slideIn(gameSubtitle, Duration.seconds(1.2), -30, null);
+        }
+
+        // 按钮容器动画
+        if (buttonContainer != null) {
+            animationManager.scaleIn(buttonContainer, Duration.seconds(1.5), null);
+        }
+
+        // 音乐按钮动画
+        animationManager.scaleIn(musicButton, Duration.seconds(1.8), () -> {
+            if (isMusicPlaying) {
+                startMusicRotation();
+            }
+        });
     }
 
     private void createPageTransition(Runnable onComplete) {
         stopAllAnimations();
-        FadeTransition fadeOut = new FadeTransition(Duration.millis(500), mainPane);
-        fadeOut.setToValue(0);
-        fadeOut.setOnFinished(e -> {
+        animationManager.fadeOut(mainPane, Duration.millis(500), () -> {
             stopMusic();
             onComplete.run();
         });
-        fadeOut.play();
-    }
-
-    private void createMusicButtonClickAnimation() {
-        ScaleTransition clickAnim = new ScaleTransition(Duration.millis(150), musicButton);
-        clickAnim.setToX(0.8);
-        clickAnim.setToY(0.8);
-        clickAnim.setAutoReverse(true);
-        clickAnim.setCycleCount(2);
-        clickAnim.play();
     }
 
     private void stopAllAnimations() {
@@ -494,9 +495,6 @@ public class HelloController {
             mediaPlayer.setVolume(0.3);
             mediaPlayer.play();
             startMusicRotation();
-            mediaPlayer.statusProperty().addListener((observable, oldValue, newValue) -> {
-                System.out.println("音乐状态: " + newValue);
-            });
         } catch (Exception e) {
             e.printStackTrace();
             System.err.println("播放背景音乐时出错: " + e.getMessage());

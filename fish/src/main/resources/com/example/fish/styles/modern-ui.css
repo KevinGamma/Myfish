@@ -1,0 +1,378 @@
+/* 现代化UI样式 - 主题配色方案 */
+.root {
+    -fx-background-color: linear-gradient(to bottom, #0f1419, #1a2332);
+    -fx-font-family: "Microsoft YaHei", "Arial", sans-serif;
+}
+
+/* 主色调定义 */
+.primary-color { -fx-background-color: #4A90E2; }
+.secondary-color { -fx-background-color: #50C878; }
+.accent-color { -fx-background-color: #FFD700; }
+
+/* 主菜单样式 */
+.main-menu-root {
+    -fx-background-image: url("../images/game-background-1.jpg");
+    -fx-background-size: cover;
+    -fx-background-position: center;
+}
+
+.main-menu-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.4);
+}
+
+.game-title {
+    -fx-text-fill: linear-gradient(to bottom, #FFD700, #FFA500);
+    -fx-font-size: 52px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 15, 0.5, 3, 3);
+}
+
+.game-subtitle {
+    -fx-text-fill: #E8F4FD;
+    -fx-font-size: 20px;
+    -fx-font-style: italic;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 8, 0.3, 2, 2);
+}
+
+/* 现代化按钮样式 */
+.modern-button {
+    -fx-background-color: linear-gradient(to bottom, #4A90E2, #357ABD);
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 25;
+    -fx-border-radius: 25;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 2;
+    -fx-padding: 15 30 15 30;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 8, 0.3, 0, 4);
+    -fx-transition: all 0.3s ease;
+}
+
+.modern-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #5BA0F2, #4A90E2);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 12, 0.4, 0, 6);
+}
+
+.modern-button:pressed {
+    -fx-background-color: linear-gradient(to bottom, #357ABD, #2E6BA8);
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+.success-button {
+    -fx-background-color: linear-gradient(to bottom, #50C878, #45B56A);
+}
+
+.success-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #5DD285, #50C878);
+}
+
+.warning-button {
+    -fx-background-color: linear-gradient(to bottom, #FF6B6B, #E55A5A);
+}
+
+.warning-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #FF7575, #FF6B6B);
+}
+
+/* 圆形按钮样式 */
+.circular-button {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+    -fx-background-radius: 30;
+    -fx-border-radius: 30;
+    -fx-border-color: rgba(255, 255, 255, 0.4);
+    -fx-border-width: 2;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 6, 0.3, 0, 3);
+}
+
+.circular-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.25);
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+}
+
+/* 游戏界面样式 */
+.game-root {
+    -fx-background-color: #0a0a0a;
+}
+
+.game-hud {
+    -fx-background-color: linear-gradient(to bottom, rgba(0,0,0,0.8), rgba(0,0,0,0.6));
+    -fx-background-radius: 15;
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-width: 1;
+    -fx-border-radius: 15;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0.3, 0, 3);
+}
+
+.stat-container {
+    -fx-background-color: rgba(0, 0, 0, 0.7);
+    -fx-background-radius: 12;
+    -fx-padding: 12 20 12 20;
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 6, 0.3, 0, 2);
+}
+
+.score-label {
+    -fx-text-fill: #FFD700;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 3, 0.5, 1, 1);
+}
+
+.coin-label {
+    -fx-text-fill: #FF8C42;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 3, 0.5, 1, 1);
+}
+
+.stat-title {
+    -fx-text-fill: #B8C6DB;
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+}
+
+/* 能量条样式 */
+.energy-container {
+    -fx-background-color: rgba(0, 0, 0, 0.7);
+    -fx-background-radius: 20;
+    -fx-padding: 8;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 2;
+    -fx-border-radius: 20;
+}
+
+.energy-bar {
+    -fx-background-color: #333333;
+    -fx-background-radius: 15;
+    -fx-border-color: #555555;
+    -fx-border-width: 1;
+    -fx-border-radius: 15;
+}
+
+.energy-bar .bar {
+    -fx-background-color: linear-gradient(to right, #00FF00, #7FFF00);
+    -fx-background-radius: 15;
+    -fx-background-insets: 0;
+}
+
+.energy-bar:warning .bar {
+    -fx-background-color: linear-gradient(to right, #FFFF00, #FFA500);
+}
+
+.energy-bar:critical .bar {
+    -fx-background-color: linear-gradient(to right, #FF0000, #FF4500);
+}
+
+.energy-label {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 2, 0.5, 1, 1);
+}
+
+/* 升级按钮样式 */
+.upgrade-button {
+    -fx-background-color: linear-gradient(to bottom, #50C878, #45B56A);
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 2;
+    -fx-padding: 12 25 12 25;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 8, 0.3, 0, 4);
+}
+
+.upgrade-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #5DD285, #50C878);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+.upgrade-button:disabled {
+    -fx-background-color: linear-gradient(to bottom, #666666, #555555);
+    -fx-opacity: 0.6;
+}
+
+.upgrade-button:max-level {
+    -fx-background-color: linear-gradient(to bottom, #FFD700, #FFA500);
+}
+
+/* 介绍页面样式 */
+.introduction-root {
+    -fx-background-color: #0a0a0a;
+}
+
+.intro-header {
+    -fx-background-color: linear-gradient(to bottom, rgba(0,0,0,0.9), rgba(0,0,0,0.7));
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-width: 0 0 2 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 10, 0.3, 0, 3);
+}
+
+.intro-title {
+    -fx-text-fill: #4FC3F7;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 4, 0.5, 2, 2);
+}
+
+.intro-content {
+    -fx-background-color: rgba(0, 0, 0, 0.6);
+    -fx-background-radius: 15;
+    -fx-padding: 25;
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-width: 1;
+    -fx-border-radius: 15;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 8, 0.3, 0, 3);
+}
+
+.intro-section-title {
+    -fx-text-fill: #FFD700;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 3, 0.5, 1, 1);
+}
+
+.intro-text {
+    -fx-text-fill: #E0E0E0;
+    -fx-font-size: 16px;
+    -fx-line-spacing: 3px;
+}
+
+.fish-card {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+    -fx-background-radius: 15;
+    -fx-padding: 20;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 1;
+    -fx-border-radius: 15;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 10, 0.3, 0, 4);
+}
+
+.fish-card:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+
+.fish-name {
+    -fx-text-fill: #FFE082;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0.5, 1, 1);
+}
+
+.fish-description {
+    -fx-text-fill: #E0E0E0;
+    -fx-font-size: 14px;
+}
+
+.fish-stats {
+    -fx-text-fill: #4CAF50;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* 滚动条样式 */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane .scroll-bar:vertical {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-background-radius: 8px;
+    -fx-pref-width: 12px;
+}
+
+.scroll-pane .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.4);
+    -fx-background-radius: 8px;
+}
+
+.scroll-pane .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.6);
+}
+
+/* 动画效果 */
+.fade-in {
+    -fx-opacity: 0;
+}
+
+.slide-up {
+    -fx-translate-y: 50;
+    -fx-opacity: 0;
+}
+
+.scale-in {
+    -fx-scale-x: 0.8;
+    -fx-scale-y: 0.8;
+    -fx-opacity: 0;
+}
+
+/* 游戏结束界面 */
+.game-over-container {
+    -fx-background-color: rgba(0, 0, 0, 0.9);
+    -fx-background-radius: 25;
+    -fx-border-color: #FFD700;
+    -fx-border-width: 3;
+    -fx-border-radius: 25;
+    -fx-padding: 40;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 20, 0.5, 0, 8);
+}
+
+.game-over-title {
+    -fx-text-fill: #FF5252;
+    -fx-font-size: 42px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 5, 0.5, 2, 2);
+}
+
+.final-score {
+    -fx-text-fill: #FFD700;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+/* 响应式设计 */
+@media (max-width: 800px) {
+    .game-title {
+        -fx-font-size: 36px;
+    }
+    
+    .modern-button {
+        -fx-font-size: 16px;
+        -fx-padding: 12 25 12 25;
+    }
+    
+    .score-label, .coin-label {
+        -fx-font-size: 24px;
+    }
+}
+
+/* 工具提示样式 */
+.tooltip {
+    -fx-background-color: rgba(0, 0, 0, 0.9);
+    -fx-text-fill: white;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12 8 12;
+    -fx-font-size: 14px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0.3, 0, 2);
+}

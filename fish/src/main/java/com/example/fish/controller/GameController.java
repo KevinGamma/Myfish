@@ -4,26 +4,26 @@ import com.example.fish.model.*;
 import com.example.fish.util.FishFactory;
 import com.example.fish.util.FishResourceManager;
 import com.example.fish.util.SoundManager;
+import com.example.fish.util.UIAnimationManager;
 import javafx.animation.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
 import javafx.application.Platform;
-import java.io.InputStream;
-import javafx.scene.control.ProgressBar;
-import javafx.geometry.Pos;
-import javafx.scene.layout.VBox;
-import javafx.scene.layout.HBox;
-import javafx.scene.shape.*;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -54,20 +54,24 @@ public class GameController {
     private double energy = 300;
     private double maxEnergy = 300;
     private ProgressBar energyBar;
-    private ImageView energyBarImage;
     private Label energyLabel;
     private Random random = new Random();
     private boolean gameEnded = false;
+    private UIAnimationManager animationManager;
 
     private boolean isMousePressed = false;
     private double currentMouseX = 0;
     private double currentMouseY = 0;
     private long continuousFireCooldown = 200_000_000L;
 
+    // UI组件
+    private VBox hudContainer;
+    private HBox statsContainer;
+    private VBox energyContainer;
+
     private static final double[] ENERGY_COST_BY_LEVEL = {
             3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10.0
     };
-
 
     @FXML
     private Pane gamePane;
@@ -109,6 +113,8 @@ public class GameController {
 
     @FXML
     private void initialize() {
+        animationManager = UIAnimationManager.getInstance();
+        
         initGameBackground();
         SoundManager.getInstance().preloadSounds();
         FishResourceManager.getInstance().preloadAllResources();
@@ -119,6 +125,7 @@ public class GameController {
         playerNet.setVisible(false);
 
         initCannon();
+        initModernUI();
 
         try {
             bulletImage = new Image(getClass().getResourceAsStream("/com/example/fish/images/bullet/bullet1.png"));
@@ -127,28 +134,6 @@ public class GameController {
             e.printStackTrace();
         }
 
-        rebuildUpgradeButton();
-
-        try {
-            Image backImage = new Image(getClass().getResourceAsStream("/com/example/fish/images/backtoMain.png"));
-            ImageView backImageView = new ImageView(backImage);
-            backImageView.setFitWidth(30);
-            backImageView.setFitHeight(30);
-            GametoMainButton.setGraphic(backImageView);
-        } catch (Exception e) {
-            GametoMainButton.setText("返回");
-        }
-
-        GametoMainButton.setOnAction(event -> {
-            try {
-                onGametoMainButtonClick(event);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        });
-
-        initEnergySystem();
-        initScoreAndCoinDisplay();
         initMouseEvents();
 
         score = 0;
@@ -167,36 +152,163 @@ public class GameController {
         gameEnded = false;
 
         startGameLoop();
+        startEntranceAnimations();
     }
 
-    private void initScoreAndCoinDisplay() {
-        scoreLabel.setStyle(
-                "-fx-text-fill: #FFFFFF; " +
-                        "-fx-font-size: 24px; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-font-family: 'Microsoft YaHei'; " +
-                        "-fx-background-color: rgba(0, 0, 0, 0.7); " +
-                        "-fx-background-radius: 8; " +
-                        "-fx-padding: 8; " +
-                        "-fx-border-color: #FFD700; " +
-                        "-fx-border-width: 1; " +
-                        "-fx-border-radius: 8; " +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 3, 0, 1, 1);"
-        );
+    private void initModernUI() {
+        // 清理旧的UI元素
+        gamePane.getChildren().removeIf(node -> 
+            node instanceof VBox || node instanceof HBox || 
+            (node instanceof Label && (node.equals(scoreLabel) || node.equals(coinLabel))));
 
-        coinLabel.setStyle(
-                "-fx-text-fill: #FFFFFF; " +
-                        "-fx-font-size: 24px; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-font-family: 'Microsoft YaHei'; " +
-                        "-fx-background-color: rgba(0, 0, 0, 0.7); " +
-                        "-fx-background-radius: 8; " +
-                        "-fx-padding: 8; " +
-                        "-fx-border-color: #FFA500; " +
-                        "-fx-border-width: 1; " +
-                        "-fx-border-radius: 8; " +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 3, 0, 1, 1);"
-        );
+        // 创建HUD容器
+        createHUDContainer();
+        createStatsContainer();
+        createEnergySystem();
+        createModernUpgradeButton();
+        createModernBackButton();
+    }
+
+    private void createHUDContainer() {
+        hudContainer = new VBox(15);
+        hudContainer.getStyleClass().add("game-hud");
+        hudContainer.setLayoutX(20);
+        hudContainer.setLayoutY(20);
+        hudContainer.setPrefWidth(300);
+        gamePane.getChildren().add(hudContainer);
+    }
+
+    private void createStatsContainer() {
+        statsContainer = new HBox(20);
+        statsContainer.setAlignment(Pos.CENTER_LEFT);
+
+        // 分数容器
+        VBox scoreContainer = createStatContainer("分数", scoreLabel, "score-label");
+        
+        // 金币容器
+        VBox coinContainer = createStatContainer("金币", coinLabel, "coin-label");
+
+        statsContainer.getChildren().addAll(scoreContainer, coinContainer);
+        hudContainer.getChildren().add(statsContainer);
+    }
+
+    private VBox createStatContainer(String title, Label valueLabel, String styleClass) {
+        VBox container = new VBox(5);
+        container.getStyleClass().add("stat-container");
+        container.setAlignment(Pos.CENTER);
+        container.setPrefWidth(120);
+
+        Label titleLabel = new Label(title);
+        titleLabel.getStyleClass().add("stat-title");
+
+        valueLabel.setText("0");
+        valueLabel.getStyleClass().add(styleClass);
+
+        container.getChildren().addAll(titleLabel, valueLabel);
+        return container;
+    }
+
+    private void createEnergySystem() {
+        energyContainer = new VBox(8);
+        energyContainer.getStyleClass().add("energy-container");
+        energyContainer.setAlignment(Pos.CENTER_LEFT);
+        energyContainer.setPrefWidth(280);
+
+        Label energyTitle = new Label("能量");
+        energyTitle.getStyleClass().add("stat-title");
+
+        energyBar = new ProgressBar(1.0);
+        energyBar.getStyleClass().add("energy-bar");
+        energyBar.setPrefWidth(250);
+        energyBar.setPrefHeight(20);
+
+        energyLabel = new Label("300/300");
+        energyLabel.getStyleClass().add("energy-label");
+
+        energyContainer.getChildren().addAll(energyTitle, energyBar, energyLabel);
+        hudContainer.getChildren().add(energyContainer);
+
+        updateEnergyDisplay();
+    }
+
+    private void createModernUpgradeButton() {
+        if (upgradeButton != null && upgradeButton.getParent() != null) {
+            ((Pane)upgradeButton.getParent()).getChildren().remove(upgradeButton);
+        }
+
+        upgradeButton = new Button("升级炮台");
+        upgradeButton.getStyleClass().add("upgrade-button");
+        upgradeButton.setLayoutX(50);
+        upgradeButton.setLayoutY(520);
+        upgradeButton.setPrefWidth(150);
+        upgradeButton.setPrefHeight(45);
+
+        // 添加工具提示
+        Tooltip upgradeTooltip = new Tooltip("升级炮台以提高火力和捕获效率");
+        upgradeTooltip.getStyleClass().add("tooltip");
+        Tooltip.install(upgradeButton, upgradeTooltip);
+
+        upgradeButton.setOnAction(event -> {
+            animationManager.buttonClick(upgradeButton);
+            upgradeCanon();
+        });
+
+        // 添加悬浮效果
+        upgradeButton.setOnMouseEntered(e -> animationManager.hoverEffect(upgradeButton, true));
+        upgradeButton.setOnMouseExited(e -> animationManager.hoverEffect(upgradeButton, false));
+
+        gamePane.getChildren().add(upgradeButton);
+        updateUpgradeButton();
+    }
+
+    private void createModernBackButton() {
+        GametoMainButton.getStyleClass().clear();
+        GametoMainButton.getStyleClass().add("circular-button");
+        GametoMainButton.setLayoutX(20);
+        GametoMainButton.setLayoutY(520);
+        GametoMainButton.setPrefSize(60, 60);
+
+        try {
+            Image backImage = new Image(getClass().getResourceAsStream("/com/example/fish/images/backtoMain.png"));
+            ImageView backImageView = new ImageView(backImage);
+            backImageView.setFitWidth(30);
+            backImageView.setFitHeight(30);
+            GametoMainButton.setGraphic(backImageView);
+        } catch (Exception e) {
+            GametoMainButton.setText("←");
+        }
+
+        // 添加工具提示
+        Tooltip backTooltip = new Tooltip("返回主菜单");
+        backTooltip.getStyleClass().add("tooltip");
+        Tooltip.install(GametoMainButton, backTooltip);
+
+        // 添加悬浮效果
+        GametoMainButton.setOnMouseEntered(e -> animationManager.hoverEffect(GametoMainButton, true));
+        GametoMainButton.setOnMouseExited(e -> animationManager.hoverEffect(GametoMainButton, false));
+
+        GametoMainButton.setOnAction(event -> {
+            animationManager.buttonClick(GametoMainButton);
+            try {
+                onGametoMainButtonClick(event);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+    private void startEntranceAnimations() {
+        // HUD容器动画
+        animationManager.slideIn(hudContainer, Duration.seconds(1), -50, null);
+        
+        // 升级按钮动画
+        animationManager.scaleIn(upgradeButton, Duration.seconds(1.2), null);
+        
+        // 返回按钮动画
+        animationManager.scaleIn(GametoMainButton, Duration.seconds(1.4), null);
+        
+        // 炮台动画
+        animationManager.scaleIn(cannonImageView, Duration.seconds(1.6), null);
     }
 
     private void initMouseEvents() {
@@ -248,7 +360,9 @@ public class GameController {
         double energyCost = ENERGY_COST_BY_LEVEL[cannonLevel - 1];
 
         if (energy < energyCost) {
-            gameOver("能量耗尽！");
+            // 能量不足时的视觉反馈
+            animationManager.shake(energyContainer, Duration.millis(300));
+            showMessage("能量不足！", "warning");
             return;
         }
 
@@ -273,48 +387,17 @@ public class GameController {
         cannonImageView.setFitWidth(100);
         cannonImageView.setFitHeight(100);
         cannonImageView.setPreserveRatio(true);
+        cannonImageView.getStyleClass().add("cannon-img");
         positionCannonAtBottom();
         gamePane.widthProperty().addListener((obs, oldVal, newVal) -> positionCannonAtBottom());
         gamePane.heightProperty().addListener((obs, oldVal, newVal) -> positionCannonAtBottom());
     }
 
-    private void rebuildUpgradeButton() {
-        if (upgradeButton != null && upgradeButton.getParent() != null) {
-            ((Pane)upgradeButton.getParent()).getChildren().remove(upgradeButton);
-        }
-
-        Button newUpgradeButton = new Button("升级炮台");
-        newUpgradeButton.setLayoutX(50);
-        newUpgradeButton.setLayoutY(550);
-        newUpgradeButton.setPrefWidth(120);
-        newUpgradeButton.setPrefHeight(40);
-        newUpgradeButton.setStyle(
-                "-fx-background-color: #4CAF50; " +
-                        "-fx-text-fill: white; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-font-size: 14px; " +
-                        "-fx-background-radius: 10; " +
-                        "-fx-border-radius: 10; " +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0, 2, 2);"
-        );
-
-        newUpgradeButton.setOnAction(event -> {
-            System.out.println("升级按钮被点击 - 当前金币: " + coins + ", 升级费用: " + upgradeCost);
-            upgradeCanon();
-        });
-
-        gamePane.getChildren().add(newUpgradeButton);
-        upgradeButton = newUpgradeButton;
-        updateUpgradeButton();
-    }
-
     private void upgradeCanon() {
         if (gameEnded) return;
 
-        System.out.println("尝试升级 - 等级: " + cannonLevel + ", 金币: " + coins + ", 费用: " + upgradeCost);
-
         if (cannonLevel >= MAX_CANNON_LEVEL) {
-            showMessage("已达到最高级别!");
+            showMessage("已达到最高级别!", "info");
             return;
         }
 
@@ -323,31 +406,26 @@ public class GameController {
             cannonLevel++;
             upgradeCost = 100 * cannonLevel * cannonLevel;
 
-            System.out.println("升级成功 - 新等级: " + cannonLevel + ", 剩余金币: " + coins);
-
             updateCoinLabel();
             updateCannonDisplay();
             updateUpgradeButton();
-            showMessage("升级成功! 当前等级: " + cannonLevel);
+            showMessage("升级成功! 当前等级: " + cannonLevel, "success");
 
             showUpgradeEffect();
         } else {
-            showMessage("金币不足! 需要 " + upgradeCost + " 金币");
-            System.out.println("金币不足 - 需要: " + upgradeCost + ", 拥有: " + coins);
+            showMessage("金币不足! 需要 " + upgradeCost + " 金币", "warning");
+            animationManager.shake(upgradeButton, Duration.millis(300));
         }
     }
 
     private void showUpgradeEffect() {
-        ScaleTransition scaleUp = new ScaleTransition(Duration.millis(200), cannonImageView);
-        scaleUp.setToX(1.2);
-        scaleUp.setToY(1.2);
-
-        ScaleTransition scaleDown = new ScaleTransition(Duration.millis(200), cannonImageView);
-        scaleDown.setToX(1.0);
-        scaleDown.setToY(1.0);
-
-        SequentialTransition upgradeAnimation = new SequentialTransition(scaleUp, scaleDown);
-        upgradeAnimation.play();
+        // 升级特效
+        animationManager.pulse(cannonImageView, Duration.millis(400));
+        animationManager.glowEffect(cannonImageView, true);
+        
+        Timeline glowRemove = new Timeline(new KeyFrame(Duration.seconds(1), e -> 
+            animationManager.glowEffect(cannonImageView, false)));
+        glowRemove.play();
     }
 
     private void updateCannonDisplay() {
@@ -363,76 +441,62 @@ public class GameController {
     private void updateUpgradeButton() {
         if (upgradeButton == null) return;
 
-        System.out.println("更新升级按钮状态 - 等级: " + cannonLevel + ", 金币: " + coins + ", 费用: " + upgradeCost);
-
         if (cannonLevel >= MAX_CANNON_LEVEL) {
             upgradeButton.setText("最高级");
             upgradeButton.setDisable(true);
-            upgradeButton.setStyle(
-                    "-fx-background-color: #666666; " +
-                            "-fx-text-fill: white; " +
-                            "-fx-font-weight: bold; " +
-                            "-fx-font-size: 14px; " +
-                            "-fx-background-radius: 10; " +
-                            "-fx-border-radius: 10;"
-            );
+            upgradeButton.getStyleClass().clear();
+            upgradeButton.getStyleClass().addAll("upgrade-button", "max-level");
         } else {
             upgradeButton.setText("升级 (" + upgradeCost + "金币)");
             boolean canAfford = coins >= upgradeCost;
             upgradeButton.setDisable(!canAfford);
-
-            if (canAfford) {
-                upgradeButton.setStyle(
-                        "-fx-background-color: #4CAF50; " +
-                                "-fx-text-fill: white; " +
-                                "-fx-font-weight: bold; " +
-                                "-fx-font-size: 14px; " +
-                                "-fx-background-radius: 10; " +
-                                "-fx-border-radius: 10; " +
-                                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0, 2, 2);"
-                );
-                System.out.println("按钮状态: 可升级 (绿色)");
-            } else {
-                upgradeButton.setStyle(
-                        "-fx-background-color: #999999; " +
-                                "-fx-text-fill: white; " +
-                                "-fx-font-weight: bold; " +
-                                "-fx-font-size: 14px; " +
-                                "-fx-background-radius: 10; " +
-                                "-fx-border-radius: 10;"
-                );
-                System.out.println("按钮状态: 金币不足 (灰色)");
+            
+            upgradeButton.getStyleClass().clear();
+            upgradeButton.getStyleClass().add("upgrade-button");
+            if (!canAfford) {
+                upgradeButton.getStyleClass().add("disabled");
             }
         }
     }
 
-    private void showMessage(String text) {
+    private void showMessage(String text, String type) {
         Label message = new Label(text);
-        message.setStyle(
-                "-fx-background-color: rgba(0,0,0,0.9); " +
-                        "-fx-text-fill: white; " +
-                        "-fx-padding: 15px; " +
-                        "-fx-background-radius: 10px; " +
-                        "-fx-font-size: 18px; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-border-color: #FFD700; " +
-                        "-fx-border-width: 2; " +
-                        "-fx-border-radius: 10px; " +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 2, 2);"
-        );
-        message.setLayoutX(gamePane.getWidth()/2 - 150);
-        message.setLayoutY(gamePane.getHeight()/2);
+        message.getStyleClass().addAll("message", type + "-message");
+        
+        // 根据类型设置样式
+        String style = switch (type) {
+            case "success" -> "-fx-background-color: rgba(76, 175, 80, 0.9); -fx-text-fill: white;";
+            case "warning" -> "-fx-background-color: rgba(255, 152, 0, 0.9); -fx-text-fill: white;";
+            case "error" -> "-fx-background-color: rgba(244, 67, 54, 0.9); -fx-text-fill: white;";
+            default -> "-fx-background-color: rgba(33, 150, 243, 0.9); -fx-text-fill: white;";
+        };
+        
+        message.setStyle(style + 
+            "-fx-padding: 15px 25px; " +
+            "-fx-background-radius: 25px; " +
+            "-fx-font-size: 16px; " +
+            "-fx-font-weight: bold; " +
+            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0.3, 0, 3);");
+        
+        message.setLayoutX(gamePane.getWidth()/2 - 100);
+        message.setLayoutY(gamePane.getHeight()/2 - 100);
         gamePane.getChildren().add(message);
 
-        FadeTransition fadeOut = new FadeTransition(Duration.millis(2000), message);
-        fadeOut.setFromValue(1.0);
-        fadeOut.setToValue(0.0);
-        fadeOut.setOnFinished(e -> gamePane.getChildren().remove(message));
-        fadeOut.play();
+        // 动画效果
+        animationManager.scaleIn(message, Duration.millis(300), null);
+        
+        Timeline removeMessage = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
+            animationManager.fadeOut(message, Duration.millis(300), () -> 
+                gamePane.getChildren().remove(message));
+        }));
+        removeMessage.play();
     }
 
     private void fireBullet(double startX, double startY, double targetX, double targetY) {
         SoundManager.getInstance().playFireSound();
+
+        // 炮台开火效果
+        animationManager.pulse(cannonImageView, Duration.millis(200));
 
         String bulletPath = "/com/example/fish/images/bullet/bullet" + cannonLevel + ".png";
         try {
@@ -449,12 +513,7 @@ public class GameController {
         String netPath = "/com/example/fish/images/web/web" + power + ".png";
         Image netImg;
         try {
-            InputStream netStream = getClass().getResourceAsStream(netPath);
-            if (netStream != null) {
-                netImg = new Image(netStream);
-            } else {
-                netImg = netImage;
-            }
+            netImg = new Image(getClass().getResourceAsStream(netPath));
         } catch (Exception e) {
             netImg = netImage;
         }
@@ -463,45 +522,16 @@ public class GameController {
         fishingNets.add(net);
     }
 
-    private void initEnergySystem() {
-        energyBarImage = new ImageView(new Image(getClass().getResourceAsStream("/com/example/fish/images/energy-bar.png")));
-        energyBarImage.setFitWidth(200);
-        energyBarImage.setFitHeight(30);
-        energyBarImage.setLayoutX(400);
-        energyBarImage.setLayoutY(20);
-        gamePane.getChildren().add(energyBarImage);
-
-        energyBar = new ProgressBar(1.0);
-        energyBar.setPrefWidth(180);
-        energyBar.setPrefHeight(20);
-        energyBar.setLayoutX(410);
-        energyBar.setLayoutY(25);
-        energyBar.setStyle("-fx-accent: #00ff00;");
-        gamePane.getChildren().add(energyBar);
-
-        energyLabel = new Label("300/300");
-        energyLabel.setLayoutX(480);
-        energyLabel.setLayoutY(25);
-        energyLabel.setStyle(
-                "-fx-text-fill: white; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-font-size: 14px; " +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 2, 0, 1, 1);"
-        );
-        gamePane.getChildren().add(energyLabel);
-
-        updateEnergyDisplay();
-    }
-
     private void updateEnergyDisplay() {
         energyBar.setProgress(energy / maxEnergy);
         energyLabel.setText(String.format("%.0f/%.0f", energy, maxEnergy));
-        if (energy > 180) {
-            energyBar.setStyle("-fx-accent: #00ff00;");
-        } else if (energy > 90) {
-            energyBar.setStyle("-fx-accent: #ffff00;");
-        } else {
-            energyBar.setStyle("-fx-accent: #ff0000;");
+        
+        // 根据能量水平更新样式
+        energyBar.getStyleClass().removeAll("warning", "critical");
+        if (energy <= 90) {
+            energyBar.getStyleClass().add("critical");
+        } else if (energy <= 180) {
+            energyBar.getStyleClass().add("warning");
         }
     }
 
@@ -620,7 +650,6 @@ public class GameController {
             delay.setOnFinished(e -> {
                 goldCoin.moveToScoreArea(gamePane, targetX, targetY, () -> {
                     coins += 10;
-                    System.out.println("获得金币: +10, 总计: " + coins);
                     updateCoinLabel();
                     coinObjects.remove(goldCoin);
                 });
@@ -646,7 +675,6 @@ public class GameController {
             delay.setOnFinished(e -> {
                 silverCoin.moveToScoreArea(gamePane, targetX, targetY, () -> {
                     coins += 1;
-                    System.out.println("获得金币: +1, 总计: " + coins);
                     updateCoinLabel();
                     coinObjects.remove(silverCoin);
                 });
@@ -850,64 +878,32 @@ public class GameController {
             gameLoop.stop();
         }
 
-        VBox gameOverBox = new VBox(15);
+        VBox gameOverBox = new VBox(20);
+        gameOverBox.getStyleClass().add("game-over-container");
         gameOverBox.setAlignment(Pos.CENTER);
-        gameOverBox.setStyle(
-                "-fx-background-color: rgba(0,0,0,0.9); " +
-                        "-fx-padding: 30; " +
-                        "-fx-background-radius: 20; " +
-                        "-fx-border-color: #FFD700; " +
-                        "-fx-border-width: 3; " +
-                        "-fx-border-radius: 20; " +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 15, 0, 3, 3);"
-        );
-        gameOverBox.setPrefWidth(450);
-        gameOverBox.setPrefHeight(400);
-        gameOverBox.setLayoutX((gamePane.getWidth() - 450) / 2);
-        gameOverBox.setLayoutY((gamePane.getHeight() - 400) / 2);
+        gameOverBox.setPrefWidth(500);
+        gameOverBox.setPrefHeight(450);
+        gameOverBox.setLayoutX((gamePane.getWidth() - 500) / 2);
+        gameOverBox.setLayoutY((gamePane.getHeight() - 450) / 2);
 
         Label gameOverLabel = new Label(reason);
-        gameOverLabel.setStyle(
-                "-fx-text-fill: #FF5252; " +
-                        "-fx-font-size: 36; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-font-family: 'Microsoft YaHei';"
-        );
+        gameOverLabel.getStyleClass().add("game-over-title");
 
         Label scoreLabel = new Label("最终得分: " + score);
-        scoreLabel.setStyle(
-                "-fx-text-fill: white; " +
-                        "-fx-font-size: 24; " +
-                        "-fx-font-family: 'Microsoft YaHei';"
-        );
+        scoreLabel.getStyleClass().add("final-score");
 
         Label coinsLabel = new Label("获得金币: " + coins);
-        coinsLabel.setStyle(
-                "-fx-text-fill: #FFD700; " +
-                        "-fx-font-size: 20; " +
-                        "-fx-font-family: 'Microsoft YaHei';"
-        );
+        coinsLabel.setStyle("-fx-text-fill: #FFD700; -fx-font-size: 22px; -fx-font-weight: bold;");
 
         Label energyLabel = new Label("剩余能量: " + String.format("%.0f", energy));
-        energyLabel.setStyle(
-                "-fx-text-fill: #00FF00; " +
-                        "-fx-font-size: 18; " +
-                        "-fx-font-family: 'Microsoft YaHei';"
-        );
+        energyLabel.setStyle("-fx-text-fill: #00FF00; -fx-font-size: 20px; -fx-font-weight: bold;");
 
         Button mainMenuButton = new Button("返回主菜单");
+        mainMenuButton.getStyleClass().addAll("modern-button", "success-button");
         mainMenuButton.setPrefWidth(200);
         mainMenuButton.setPrefHeight(50);
-        mainMenuButton.setStyle(
-                "-fx-font-size: 18; " +
-                        "-fx-background-color: #4CAF50; " +
-                        "-fx-text-fill: white; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-background-radius: 15; " +
-                        "-fx-border-radius: 15; " +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 8, 0, 2, 2);"
-        );
         mainMenuButton.setOnAction(e -> {
+            animationManager.buttonClick(mainMenuButton);
             try {
                 onGametoMainButtonClick(new ActionEvent());
             } catch (IOException ex) {
@@ -917,38 +913,20 @@ public class GameController {
 
         gameOverBox.getChildren().addAll(gameOverLabel, scoreLabel, coinsLabel, energyLabel, mainMenuButton);
         gamePane.getChildren().add(gameOverBox);
+
+        // 游戏结束动画
+        animationManager.scaleIn(gameOverBox, Duration.seconds(0.8), null);
     }
 
     private void updateScore() {
-        scoreLabel.setText("" + score);
-
-        ScaleTransition scaleUp = new ScaleTransition(Duration.millis(100), scoreLabel);
-        scaleUp.setToX(1.1);
-        scaleUp.setToY(1.1);
-
-        ScaleTransition scaleDown = new ScaleTransition(Duration.millis(100), scoreLabel);
-        scaleDown.setToX(1.0);
-        scaleDown.setToY(1.0);
-
-        SequentialTransition scoreAnimation = new SequentialTransition(scaleUp, scaleDown);
-        scoreAnimation.play();
+        animationManager.numberRoll(scoreLabel, 
+            Integer.parseInt(scoreLabel.getText()), score, Duration.millis(500));
     }
 
     private void updateCoinLabel() {
-        coinLabel.setText("" + coins);
+        animationManager.numberRoll(coinLabel, 
+            Integer.parseInt(coinLabel.getText()), coins, Duration.millis(500));
         updateUpgradeButton();
-        System.out.println("金币更新: " + coins + ", 升级费用: " + upgradeCost);
-
-        ScaleTransition scaleUp = new ScaleTransition(Duration.millis(100), coinLabel);
-        scaleUp.setToX(1.1);
-        scaleUp.setToY(1.1);
-
-        ScaleTransition scaleDown = new ScaleTransition(Duration.millis(100), coinLabel);
-        scaleDown.setToX(1.0);
-        scaleDown.setToY(1.0);
-
-        SequentialTransition coinAnimation = new SequentialTransition(scaleUp, scaleDown);
-        coinAnimation.play();
     }
 
     private boolean isFishOutofBounds(Fish fish) {
