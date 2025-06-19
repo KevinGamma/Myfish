@@ -2,9 +2,7 @@ package com.example.fish.util;
 
 import javafx.scene.image.Image;
 
-import javax.management.relation.InvalidRelationTypeException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.JarURLConnection;
 import java.net.URL;
 import java.nio.file.Files;
@@ -62,7 +60,6 @@ public class FishResourceManager {
         return new ArrayList<>(resources.keySet());
     }
 
-    // 加载JAR包中的图片资源
     public void preloadAllResources() {
         try {
             URL resourceUrl = getClass().getResource("/com/example/fish/images");
@@ -72,14 +69,12 @@ public class FishResourceManager {
             }
 
             if ("file".equals(resourceUrl.getProtocol())) {
-                // 文件系统路径处理（保持不变）
                 Path imagesPath = Paths.get(resourceUrl.toURI());
                 Files.walk(imagesPath)
                         .filter(Files::isRegularFile)
                         .forEach(this::loadImageFile);
             }
             else if ("jar".equals(resourceUrl.getProtocol())) {
-                // JAR包路径处理（修改为手动关闭资源）
                 JarURLConnection conn = (JarURLConnection) resourceUrl.openConnection();
                 JarFile jarFile = null;
 
@@ -94,7 +89,6 @@ public class FishResourceManager {
                         }
                     }
                 } finally {
-                    // 手动关闭资源
                     if (jarFile != null) {
                         try {
                             jarFile.close();
@@ -109,36 +103,26 @@ public class FishResourceManager {
             e.printStackTrace();
         }
     }
-    // 加载文件系统中的图片（修改路径前缀）
     private void loadImageFile(Path filePath) {
         try {
-            // 使用 Path 获取文件名（如 "fish1-1-1.png"）
             String fileName = filePath.getFileName().toString();
             System.out.println("处理文件: " + fileName);
-
-            // 跳过非 PNG 文件
             if (!fileName.toLowerCase().endsWith(".png")) {
                 System.out.println("跳过非 PNG 文件: " + fileName);
                 return;
             }
-
-            // 提取文件名（不含后缀）："fish1-1-1"
             String imageName = fileName.substring(0, fileName.length() - 4);
 
-            // 加载图片
             Image image = new Image(filePath.toUri().toString());
             loadResource(imageName, image);
         } catch (Exception e) {
             System.err.println("加载文件失败: " + e.getMessage());
         }
     }
-
-    // 加载JAR包中的图片（修改资源名解析）
     private void loadImageResource(String resourceName) {
         try {
-            // resourceName 为 "com/example/fish/images/fish1/1/fish1-1-1.png"
-            String fileName = resourceName.substring(resourceName.lastIndexOf("/") + 1); // 提取 "fish1-1-1.png"
-            String imageName = fileName.substring(0, fileName.length() - 4); // "fish1-1-1"
+            String fileName = resourceName.substring(resourceName.lastIndexOf("/") + 1);
+            String imageName = fileName.substring(0, fileName.length() - 4);
 
             Image image = new Image(getClass().getResourceAsStream("/" + resourceName));
             loadResource(imageName, image);

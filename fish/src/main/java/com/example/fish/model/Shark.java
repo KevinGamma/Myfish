@@ -4,7 +4,7 @@ import com.example.fish.util.FishResource;
 
 public class Shark extends Fish{
     public Shark(FishResource resource, double speed){
-        super(resource,speed, FishType.SHARK);
+        super(resource, speed, FishType.SHARK_NORMAL);
     }
 
     @Override
@@ -19,15 +19,11 @@ public class Shark extends Fish{
         if(fishView.getTranslateY()>550||fishView.getTranslateY()<50){
             fishView.setTranslateY(Math.max(50,Math.min(550,fishView.getTranslateY())));
         }
+        updateHealthBarPosition();
     }
 
     @Override
     public int getScore() {
-        return 50;
-    }
-
-    @Override
-    public boolean canBeCaught(double x,double y){
-        return fishView.contains(x,y)&&Math.random()<0.3;
+        return super.getScore();
     }
 }

@@ -2,9 +2,7 @@ package com.example.fish.controller;
 
 import com.example.fish.util.WaterEffect;
 import javafx.scene.image.Image;
-import javafx.scene.layout.Background;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.ImagePattern;
 
 public class backgroundController {
     private static backgroundController instance;

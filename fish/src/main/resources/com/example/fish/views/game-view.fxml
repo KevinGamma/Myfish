@@ -10,7 +10,11 @@
          <children>
             <Label fx:id="scoreLabel" layoutX="91.0" layoutY="18.0" prefHeight="42.0" prefWidth="126.0" text="000000" />
             <ImageView fx:id="playerNet" fitHeight="600.0" fitWidth="800.0" pickOnBounds="true" preserveRatio="true" />
-            <Button fx:id="GametoMainButton" layoutX="14.0" layoutY="14.0" mnemonicParsing="false" onAction="#onGametoMainButtonClick" prefHeight="50.0" prefWidth="50.0" styleClass="image-button" stylesheets="@../styles.css" textAlignment="CENTER" />
+            <Button fx:id="GametoMainButton" layoutX="14.0" layoutY="14.0" mnemonicParsing="false" onAction="#onGametoMainButtonClick" prefHeight="50.0" prefWidth="50.0" styleClass="image-button" stylesheets="@../../../../../../../../../../downloads/Fish/Fish/fish/src/main/resources/com/example/fish/styles.css" textAlignment="CENTER" />
+            <Label fx:id="coinLabel" layoutX="166.0" layoutY="18.0" prefHeight="42.0" prefWidth="67.0" text="00000" />
+            <ImageView fx:id="cannonImageView" fitHeight="85.0" fitWidth="126.0" layoutX="337.0" layoutY="515.0" pickOnBounds="true" preserveRatio="true" />
+            <Button fx:id="upgradeButton" layoutX="120.0" layoutY="535.0" mnemonicParsing="false"
+                    prefHeight="40.0" prefWidth="80.0" text="升级" />
          </children>
       </Pane>
    </children>

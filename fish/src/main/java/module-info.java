@@ -11,6 +11,8 @@ module com.example.fish {
     requires eu.hansolo.tilesfx;
     requires com.almasb.fxgl.all;
     requires java.management;
+    requires java.desktop;
+    requires javafx.media;
 
     opens com.example.fish to javafx.fxml;
     exports com.example.fish;

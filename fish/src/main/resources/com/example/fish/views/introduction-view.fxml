@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.effect.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane fx:id="introductionPane" prefHeight="600.0" prefWidth="800.0"
+            xmlns="http://javafx.com/javafx/17.0.12"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.fish.controller.IntroductionController"
+            styleClass="introduction-root">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" styleClass="header-section" prefHeight="70.0">
+            <padding>
+                <Insets top="15.0" right="20.0" bottom="15.0" left="20.0" />
+            </padding>
+
+            <Button fx:id="backButton"
+                    prefHeight="50.0" prefWidth="50.0"
+                    onAction="#onBackButtonClick"
+                    styleClass="intro-back-button" />
+
+            <Label text="鱼类图鉴" styleClass="intro-title">
+                <font>
+                    <Font name="System Bold" size="24.0" />
+                </font>
+                <HBox.margin>
+                    <Insets left="25.0" />
+                </HBox.margin>
+            </Label>
+        </HBox>
+    </top>
+
+    <center>
+        <StackPane>
+            <ImageView fitHeight="530.0" fitWidth="800.0" preserveRatio="false" pickOnBounds="true">
+                <image>
+                    <Image url="@../images/game-background-2.jpg" />
+                </image>
+            </ImageView>
+
+            <Pane styleClass="intro-overlay" />
+
+            <ScrollPane fitToWidth="true" styleClass="intro-scroll" prefViewportHeight="530.0">
+                <VBox fx:id="contentContainer" spacing="25.0" styleClass="intro-content">
+                    <padding>
+                        <Insets top="30.0" right="50.0" bottom="30.0" left="50.0" />
+                    </padding>
+                </VBox>
+            </ScrollPane>
+        </StackPane>
+    </center>
+
+</BorderPane>
