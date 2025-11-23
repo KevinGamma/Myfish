@@ -4,8 +4,6 @@ import com.example.fish.util.FishResource;
 import javafx.animation.AnimationTimer;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 
 public abstract class Fish {
     public ImageView fishView;
@@ -18,11 +16,6 @@ public abstract class Fish {
     public long animationInterval = 150_000_000L;
     public int currentPose = 1;
     protected int score;
-    protected int maxHealth;
-    protected int currentHealth;
-    protected Rectangle healthBar;
-    protected Rectangle healthBarBackground;
-    protected boolean healthBarVisible = false;
 
     public enum FishType {
         NORMAL_SMALL,
@@ -46,82 +39,126 @@ public abstract class Fish {
             fishView.setFitHeight(30);
         } else {
             fishView.setPreserveRatio(true);
-            fishView.setFitWidth(fishView.getImage().getWidth() * 0.7);
-            System.out.println("鱼的初始尺寸: " + fishView.getImage().getWidth() + "x" + fishView.getImage().getHeight());
+
+            double baseWidth = fishView.getImage().getWidth();
+            double scaleFactor;
+            double minWidth;
+
+            switch (type) {
+                case SHARK_SPECIAL:
+                    scaleFactor = 0.9;
+                    minWidth = 110;
+                    break;
+                case SHARK_NORMAL:
+                    scaleFactor = 0.75;
+                    minWidth = 90;
+                    break;
+                case NORMAL_BIG:
+                    scaleFactor = 0.8;
+                    minWidth = 80;
+                    break;
+                case NORMAL_SMALL:
+                default:
+                    scaleFactor = 0.6;
+                    minWidth = 40;
+                    break;
+            }
+
+            double targetWidth = Math.max(baseWidth * scaleFactor, minWidth);
+            fishView.setFitWidth(targetWidth);
+
+            System.out.println("鱼的初始尺寸: " + fishView.getImage().getWidth() + "x" + fishView.getImage().getHeight() +
+                             " -> 缩放后: " + targetWidth + " (类型: " + type + ")");
         }
-        initializeScoreAndHealth();
-        createHealthBar();
+        initializeScore();
 
         startAnimation();
     }
 
-    private void initializeScoreAndHealth() {
+    private void initializeScore() {
         switch (type) {
             case NORMAL_SMALL:
-                this.maxHealth = 2;
                 this.score = 20;
                 break;
             case NORMAL_BIG:
-                this.maxHealth = 4;
                 this.score = 40;
                 break;
             case SHARK_NORMAL:
-                this.maxHealth = 8;
-                this.score = 100;
+                this.score = 500;
                 break;
             case SHARK_SPECIAL:
-                this.maxHealth = 12;
-                this.score = 200;
+                this.score = 1500;
                 break;
         }
-        this.currentHealth = this.maxHealth;
-        System.out.println("鱼类型: " + type + ", 血量: " + currentHealth + "/" + maxHealth + ", 分数: " + score);
+        System.out.println("鱼类型: " + type + ", 分数: " + score);
     }
 
-    private void createHealthBar() {
-        double barWidth = Math.max(60, fishView.getFitWidth() * 0.8);
-        double barHeight = 8;
-        healthBarBackground = new Rectangle(barWidth, barHeight);
-        healthBarBackground.setFill(Color.DARKGRAY);
-        healthBarBackground.setStroke(Color.BLACK);
-        healthBarBackground.setStrokeWidth(1);
-        healthBar = new Rectangle(barWidth, barHeight);
-        healthBar.setFill(Color.LIME);
-        healthBar.setVisible(false);
-        healthBarBackground.setVisible(false);
+    /**
+     * Calculate capture probability based on fish type and cannon level
+     * @param cannonLevel The level of the cannon (1-7)
+     * @return Capture probability (0.0 to 1.0)
+     */
+    public double calculateCaptureChance(int cannonLevel) {
+        // Base capture rates for each fish type with level 1 cannon
+        double baseCaptureRate;
 
-        updateHealthBar();
-    }
-
-    private void updateHealthBar() {
-        if (healthBar == null || healthBarBackground == null) return;
-
-        double healthPercentage = (double) currentHealth / maxHealth;
-        double maxWidth = healthBarBackground.getWidth();
-        healthBar.setWidth(maxWidth * healthPercentage);
-        if (healthPercentage > 0.6) {
-            healthBar.setFill(Color.LIME);
-        } else if (healthPercentage > 0.3) {
-            healthBar.setFill(Color.YELLOW);
-        } else {
-            healthBar.setFill(Color.RED);
+        switch (type) {
+            case NORMAL_SMALL:
+                baseCaptureRate = 0.70; // 70% base chance for small fish
+                break;
+            case NORMAL_BIG:
+                baseCaptureRate = 0.25; // 25% base chance for big fish (reduced for better balance)
+                break;
+            case SHARK_NORMAL:
+                baseCaptureRate = 0.15; // 15% base chance for normal shark
+                break;
+            case SHARK_SPECIAL:
+                baseCaptureRate = 0.05; // 5% base chance for special shark
+                break;
+            default:
+                baseCaptureRate = 0.50;
         }
+
+        // Cannon level multiplier: each level adds a scaling bonus
+        // Level 1: 1.0x, Level 2: 1.3x, Level 3: 1.6x, Level 4: 1.9x
+        // Level 5: 2.2x, Level 6: 2.5x, Level 7: 2.8x
+        double cannonMultiplier = 1.0 + ((cannonLevel - 1) * 0.3);
+
+        // Calculate final probability
+        double captureChance = baseCaptureRate * cannonMultiplier;
+
+        // Cap at 95% to keep some challenge even at max level
+        captureChance = Math.min(captureChance, 0.95);
+
+        System.out.println("捕获概率计算: 鱼类型=" + type + ", 炮台等级=" + cannonLevel +
+                         ", 基础概率=" + String.format("%.1f%%", baseCaptureRate * 100) +
+                         ", 最终概率=" + String.format("%.1f%%", captureChance * 100));
+
+        return captureChance;
     }
-    public boolean takeDamage(int damage) {
-        currentHealth -= damage;
-        if (currentHealth < 0) currentHealth = 0;
-        healthBarVisible = true;
 
-        updateHealthBar();
-        updateHealthBarPosition();
+    /**
+     * Try to capture the fish using probability check
+     * @param cannonLevel The level of the cannon
+     * @return true if fish was captured, false otherwise
+     */
+    public boolean tryCapture(int cannonLevel) {
+        double captureChance = calculateCaptureChance(cannonLevel);
+        double roll = Math.random();
 
-        System.out.println("鱼受到 " + damage + " 点伤害，剩余血量: " + currentHealth + "/" + maxHealth);
-        if (currentHealth <= 0) {
+        boolean captured = roll < captureChance;
+
+        System.out.println("捕获尝试: 鱼类型=" + type + ", 掷骰=" + String.format("%.3f", roll) +
+                         ", 需要<" + String.format("%.3f", captureChance) + ", 结果=" +
+                         (captured ? "成功" : "失败"));
+
+        if (captured) {
             setCaught(true);
-            return true;
         }
-        return false;
+
+        return captured;
     }
+
 
     private void startAnimation() {
         animationTimer = new AnimationTimer() {
@@ -129,7 +166,6 @@ public abstract class Fish {
             public void handle(long now) {
                 if (now - lastUpdateTime > animationInterval) {
                     updateAnimation();
-                    updateHealthBarPosition();
                     lastUpdateTime = now;
                 }
             }
@@ -160,9 +196,6 @@ public abstract class Fish {
             if (animationTimer != null) {
                 animationTimer.stop();
             }
-            healthBarVisible = false;
-            if (healthBar != null) healthBar.setVisible(false);
-            if (healthBarBackground != null) healthBarBackground.setVisible(false);
         }
     }
 
@@ -170,54 +203,21 @@ public abstract class Fish {
         if (gamePane.getChildren().contains(fishView)) {
             gamePane.getChildren().remove(fishView);
         }
-        if (healthBar != null && gamePane.getChildren().contains(healthBar)) {
-            gamePane.getChildren().remove(healthBar);
-        }
-        if (healthBarBackground != null && gamePane.getChildren().contains(healthBarBackground)) {
-            gamePane.getChildren().remove(healthBarBackground);
-        }
     }
 
     public void addToPane(Pane gamePane) {
         if (!gamePane.getChildren().contains(fishView)) {
             gamePane.getChildren().add(fishView);
         }
-        if (healthBarBackground != null && !gamePane.getChildren().contains(healthBarBackground)) {
-            gamePane.getChildren().add(healthBarBackground);
-        }
-        if (healthBar != null && !gamePane.getChildren().contains(healthBar)) {
-            gamePane.getChildren().add(healthBar);
-        }
-        updateHealthBarPosition();
     }
-    public void updateHealthBarPosition() {
-        if (healthBar == null || healthBarBackground == null) return;
 
-        double fishX = fishView.getTranslateX();
-        double fishY = fishView.getTranslateY();
-        double fishWidth = fishView.getFitWidth();
-        double barX = fishX + (fishWidth - healthBarBackground.getWidth()) / 2;
-        double barY = fishY - 20;
-
-        healthBarBackground.setTranslateX(barX);
-        healthBarBackground.setTranslateY(barY);
-        healthBar.setTranslateX(barX);
-        healthBar.setTranslateY(barY);
-        boolean shouldShow = healthBarVisible && !isCaught;
-        healthBar.setVisible(shouldShow);
-        healthBarBackground.setVisible(shouldShow);
-    }
     public int getScore() {
         return score;
     }
+
     public void setScore(int score) {
         this.score = score;
     }
-    public int getMaxHealth() {
-        return maxHealth;
-    }
-    public int getCurrentHealth() {
-        return currentHealth;
-    }
+
     public abstract void move();
 }

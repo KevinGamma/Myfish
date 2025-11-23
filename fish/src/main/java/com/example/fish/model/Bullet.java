@@ -34,6 +34,9 @@ public class Bullet {
         this.directionX = (targetX - startX) / length;
         this.directionY = (targetY - startY) / length;
 
+        double angleDeg = Math.toDegrees(Math.atan2(targetY - startY, targetX - startX));
+        this.bulletView.setRotate(angleDeg + 90);
+
         this.speed = 8.0 + (power * 0.5);
         this.damage = power;
     }
@@ -51,7 +54,24 @@ public class Bullet {
     }
 
     public boolean intersects(Fish fish) {
-        return bulletView.getBoundsInParent().intersects(fish.getView().getBoundsInParent());
+        // Use position and dimensions for collision detection instead of visual bounds
+        // This fixes issues with fish that have transparent areas (like turtles)
+        double bulletX = bulletView.getTranslateX();
+        double bulletY = bulletView.getTranslateY();
+        double bulletW = bulletView.getFitWidth();
+        double bulletH = bulletView.getFitHeight();
+
+        double fishX = fish.getView().getTranslateX();
+        double fishY = fish.getView().getTranslateY();
+        double fishW = fish.getView().getFitWidth();
+        // Use actual bounds height instead of getFitHeight() which may be 0 when preserveRatio is true
+        double fishH = fish.getView().getBoundsInLocal().getHeight();
+
+        // Rectangle intersection test
+        return !(bulletX + bulletW < fishX ||
+                 fishX + fishW < bulletX ||
+                 bulletY + bulletH < fishY ||
+                 fishY + fishH < bulletY);
     }
 
     public ImageView getView() {

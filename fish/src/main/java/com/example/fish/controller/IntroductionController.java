@@ -100,8 +100,8 @@ public class IntroductionController {
 
         String[] features = {
                 "🐠 多样化海洋生物：从普通小鱼到凶猛鲨鱼，再到稀有的黄金鲨鱼",
-                "⚡ 升级系统：使用捕获所得的金币升级你的炮台，提高火力和捕获范围",
-                "🎯 战略玩法：不同鱼类需要不同强度的捕鱼网才能捕获，合理分配资源",
+                "⚡ 升级系统：使用捕获所得的金币升级你的炮台，大幅提升捕获概率，升级时能量全满",
+                "🎯 概率捕获：每次射击都是一次挑战！炮台等级越高，捕获成功率越高",
                 "💎 能量管理：每次射击都消耗能量，成功捕获鱼类可以回复能量",
                 "🌊 梦幻水波效果：享受流动的海水动画，沉浸在海底世界的氛围中"
         };
@@ -122,8 +122,13 @@ public class IntroductionController {
 
         StringBuilder goalText = new StringBuilder();
         goalText.append("瞄准、射击、捕获！积累高分并升级你的装备，成为最出色的海底捕手。\n\n");
-        goalText.append("每种鱼都有特定价值和难度——普通鱼易于捕获但价值较低，而稀有的黄金鲨鱼则提供丰厚奖励但需要更强的火力。\n\n");
-        goalText.append("随着你的进步，挑战将越来越大，但回报也更加丰厚。你能成为海底捕手传奇吗？\n\n");
+        goalText.append("每种鱼都有不同的捕获难度和价值：\n");
+        goalText.append("• 小型鱼（20分）：低级炮台捕获率70%，容易捕获，适合新手练习\n");
+        goalText.append("• 中大型鱼（40分）：低级炮台捕获率25%，需要升级炮台才能有效捕获\n");
+        goalText.append("• 蓝色鲨鱼（500分）：低级炮台捕获率15%，需要高级炮台和耐心\n");
+        goalText.append("• 黄金鲨鱼（1500分）：低级炮台捕获率仅5%，是终极挑战！\n\n");
+        goalText.append("升级炮台将大幅提升所有鱼类的捕获概率，并立即恢复能量至满值！\n");
+        goalText.append("每次射击都有机会捕获，但需要运气和技巧的完美结合。\n\n");
         goalText.append("🚀 准备好你的炮台，深海冒险即将开始！");
 
         Label goalLabel = new Label(goalText.toString());
@@ -175,7 +180,7 @@ public class IntroductionController {
                 "-fx-background-radius: 15; " +
                 "-fx-padding: 25;");
 
-        Label galleryTitle = new Label("🐠 鱼类图鉴");
+        Label galleryTitle = new Label("🐠鱼类图鉴");
         galleryTitle.setFont(Font.font("Microsoft YaHei", FontWeight.BOLD, 26));
         galleryTitle.setTextFill(Color.web("#4FC3F7"));
         galleryTitle.setStyle("-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 3, 0.5, 1, 1);");
@@ -253,97 +258,97 @@ public class IntroductionController {
         fishList.add(new FishInfo(
                 "金鱼",
                 "/com/example/fish/images/fish1/1/fish1-1-1.png",
-                "常见的普通鱼，游动缓慢，容易捕获。适合新手练习。",
-                12,
-                "2-4 能量"
+                "常见的小型鱼，游动缓慢，容易捕获。适合新手练习。",
+                20,
+                "基础捕获率: 70%"
         ));
 
         fishList.add(new FishInfo(
                 "小丑鱼",
                 "/com/example/fish/images/fish2/1/fish2-1-1.png",
-                "色彩鲜艳的热带鱼，游动灵活，需要一定技巧捕获。",
-                14,
-                "2-4 能量"
+                "色彩鲜艳的小型热带鱼，游动灵活，需要一定技巧捕获。",
+                20,
+                "基础捕获率: 70%"
         ));
 
         fishList.add(new FishInfo(
                 "红色锦鲤",
                 "/com/example/fish/images/fish3/1/fish3-1-1.png",
-                "优雅的观赏鱼，游动优美，具有一定的经济价值。",
-                16,
-                "2-4 能量"
+                "优雅的小型观赏鱼，游动优美，容易捕获。",
+                20,
+                "基础捕获率: 70%"
         ));
 
         fishList.add(new FishInfo(
                 "黄鳍金枪鱼",
                 "/com/example/fish/images/fish4/1/fish4-1-1.png",
-                "中型海鱼，游速较快，肉质鲜美，市场价值较高。",
-                18,
-                "2-4 能量"
+                "小型海鱼，游速较快，需要精准瞄准。",
+                20,
+                "基础捕获率: 70%"
         ));
 
         fishList.add(new FishInfo(
                 "河豚",
                 "/com/example/fish/images/fish5/1/fish5-1-1.png",
-                "圆滚滚的可爱鱼类，遇到危险会膨胀身体。",
+                "圆滚滚的可爱小鱼，遇到危险会膨胀身体。",
                 20,
-                "2-4 能量"
+                "基础捕获率: 70%"
         ));
 
         fishList.add(new FishInfo(
                 "鹦鹉螺",
                 "/com/example/fish/images/fish6/1/fish6-1-1.png",
-                "古老的海洋生物，具有美丽的螺旋外壳。",
-                22,
-                "2-4 能量"
+                "古老的中型海洋生物，具有美丽的螺旋外壳，需要更强火力捕获。",
+                40,
+                "基础捕获率: 25%"
         ));
 
         fishList.add(new FishInfo(
                 "水母",
                 "/com/example/fish/images/fish7/1/fish7-1-1.png",
-                "透明的海洋精灵，游动如梦如幻，捕获需要耐心。",
-                24,
-                "2-4 能量"
+                "透明的中型海洋精灵，游动如梦如幻，捕获需要耐心和火力。",
+                40,
+                "基础捕获率: 25%"
         ));
 
         fishList.add(new FishInfo(
                 "灯笼鱼",
                 "/com/example/fish/images/fish8/1/fish8-1-1.png",
-                "深海发光鱼类，头部有发光器官，夜晚更容易发现。",
-                26,
-                "2-4 能量"
+                "中型深海发光鱼类，头部有发光器官，价值较高。",
+                40,
+                "基础捕获率: 25%"
         ));
 
         fishList.add(new FishInfo(
                 "魔鬼鱼",
                 "/com/example/fish/images/fish9/1/fish9-1-1.png",
-                "大型扁平鱼类，游动优雅，是海洋中的舞者。",
-                28,
-                "2-4 能量"
+                "大型扁平鱼类，游动优雅，是海洋中的舞者，需要强力武器。",
+                40,
+                "基础捕获率: 25%"
         ));
 
         fishList.add(new FishInfo(
                 "海龟",
                 "/com/example/fish/images/fish10/1/fish10-1-1.png",
-                "长寿的海洋爬行动物，游速缓慢但防御力强。",
-                30,
-                "2-4 能量"
+                "长寿的大型海洋爬行动物，游速缓慢但防御力强，回报丰厚。",
+                40,
+                "基础捕获率: 25%"
         ));
 
         fishList.add(new FishInfo(
                 "蓝色鲨鱼",
                 "/com/example/fish/images/shark1/1/shark1-1-1.png",
-                "海洋霸主，速度极快，攻击力强，是最难捕获的目标之一。",
-                50,
-                "8-12 能量"
+                "海洋霸主！速度极快，攻击力强，是最难捕获的目标之一。稀有且价值连城，值500分！",
+                500,
+                "基础捕获率: 15%"
         ));
 
         fishList.add(new FishInfo(
                 "金色鲨鱼",
                 "/com/example/fish/images/shark2/1/shark2-1-1.png",
-                "传说中的黄金鲨鱼，极其稀有，价值连城的终极目标。",
-                50,
-                "8-12 能量"
+                "传说中的黄金鲨鱼！极其稀有，价值连城的终极目标。捕获它可获得惊人的1500分大奖！",
+                1500,
+                "基础捕获率: 5%"
         ));
 
         return fishList;

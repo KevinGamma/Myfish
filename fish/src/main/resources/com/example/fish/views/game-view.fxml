@@ -4,37 +4,21 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane prefHeight="600.0" prefWidth="800.0" 
-            xmlns="http://javafx.com/javafx/17.0.12" 
-            xmlns:fx="http://javafx.com/fxml/1" 
-            fx:controller="com.example.fish.controller.GameController"
-            stylesheets="@../styles/modern-ui.css">
+<AnchorPane prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.fish.controller.GameController">
    <children>
-      <Pane fx:id="gamePane" layoutY="4.0" prefHeight="600.0" prefWidth="800.0" 
-            styleClass="game-root">
+      <Pane fx:id="gamePane" layoutY="4.0" prefHeight="600.0" prefWidth="800.0">
          <children>
-            <Label fx:id="scoreLabel" layoutX="91.0" layoutY="18.0" 
-                   prefHeight="42.0" prefWidth="126.0" text="0" 
-                   styleClass="score-label" />
-                   
-            <ImageView fx:id="playerNet" fitHeight="600.0" fitWidth="800.0" 
-                       pickOnBounds="true" preserveRatio="true" />
-                       
-            <Button fx:id="GametoMainButton" layoutX="20.0" layoutY="520.0" 
-                    mnemonicParsing="false" onAction="#onGametoMainButtonClick" 
-                    prefHeight="60.0" prefWidth="60.0" styleClass="circular-button" />
-                    
-            <Label fx:id="coinLabel" layoutX="166.0" layoutY="18.0" 
-                   prefHeight="42.0" prefWidth="67.0" text="0" 
-                   styleClass="coin-label" />
-                   
-            <ImageView fx:id="cannonImageView" fitHeight="85.0" fitWidth="126.0" 
-                       layoutX="337.0" layoutY="515.0" pickOnBounds="true" 
-                       preserveRatio="true" styleClass="cannon-img" />
-                       
-            <Button fx:id="upgradeButton" layoutX="50.0" layoutY="520.0"
-                    mnemonicParsing="false" prefHeight="45.0" prefWidth="150.0" 
-                    text="升级炮台" styleClass="upgrade-button" />
+            <Label fx:id="scoreLabel" layoutX="91.0" layoutY="18.0" minWidth="120.0" text="🏆 0" />
+            <ImageView fx:id="playerNet" fitHeight="600.0" fitWidth="800.0" pickOnBounds="true" preserveRatio="true" />
+            <Button fx:id="GametoMainButton" layoutX="14.0" layoutY="14.0" mnemonicParsing="false" onAction="#onGametoMainButtonClick" prefHeight="50.0" prefWidth="50.0" textAlignment="CENTER" />
+            <Label fx:id="coinLabel" layoutX="250.0" layoutY="18.0" minWidth="120.0" text="💰 0" />
+            <ImageView fx:id="cannonImageView" fitHeight="85.0" fitWidth="126.0" layoutX="337.0" layoutY="515.0" pickOnBounds="true" preserveRatio="true" />
+            <Button fx:id="upgradeButton" layoutX="30.0" layoutY="540.0" mnemonicParsing="false"
+                    prefHeight="45.0" prefWidth="140.0" styleClass="upgrade-btn"
+                    stylesheets="@../styles.css" text="⚡ 升级炮台" />
+            <Button fx:id="restoreEnergyButton" layoutX="190.0" layoutY="540.0" mnemonicParsing="false"
+                    prefHeight="45.0" prefWidth="140.0" styleClass="restore-energy-btn"
+                    stylesheets="@../styles.css" text="⚡ 恢复能量" />
          </children>
       </Pane>
    </children>

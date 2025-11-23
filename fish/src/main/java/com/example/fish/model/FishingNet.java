@@ -27,7 +27,7 @@ public class FishingNet {
         this.x = x;
         this.y = y;
         this.power = power;
-        this.radius = 40 + (power * 10);
+        this.radius = 50 + (power * 10);
 
         netImageView = new ImageView(netImage);
         netImageView.setFitWidth(radius * 2);
@@ -80,7 +80,8 @@ public class FishingNet {
 
     public boolean isInRange(Fish fish) {
         double fishCenterX = fish.getView().getTranslateX() + fish.getView().getFitWidth() / 2;
-        double fishCenterY = fish.getView().getTranslateY() + fish.getView().getFitHeight() / 2;
+        // Use actual bounds height instead of getFitHeight() which may be 0 when preserveRatio is true
+        double fishCenterY = fish.getView().getTranslateY() + fish.getView().getBoundsInLocal().getHeight() / 2;
 
         double distance = Math.sqrt(
                 Math.pow(fishCenterX - x, 2) +

@@ -3,8 +3,13 @@ package com.example.fish.model;
 import com.example.fish.util.FishResource;
 
 public class NormalFish extends Fish{
+    public NormalFish(FishResource resource, double speed, FishType type){
+        super(resource, speed, type);
+    }
+
+    // For backward compatibility - defaults to NORMAL_SMALL
     public NormalFish(FishResource resource, double speed){
-        super(resource, speed, FishType.NORMAL_SMALL);
+        this(resource, speed, FishType.NORMAL_SMALL);
     }
 
     @Override
@@ -12,11 +17,8 @@ public class NormalFish extends Fish{
         fishView.setTranslateX(fishView.getTranslateX()+speed);
         fishView.setTranslateY(fishView.getTranslateY()+(Math.random()*2-1));
 
-        if(fishView.getTranslateX()>800||fishView.getTranslateX()<0){
-            speed=-speed;
-            fishView.setScaleX(-fishView.getScaleX());
-        }
-        updateHealthBarPosition();
+        // Don't reverse direction - let the fish swim through naturally
+        // The GameController will remove it when it goes out of bounds
     }
 
     @Override
